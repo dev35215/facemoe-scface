@@ -48,7 +48,7 @@ only to `project/`.
 
 ## Model
 
-FaceMoE `swin_moe` backbone (Swin-B configuration), 512-d embedding,
+FaceMoE `swin_moe` backbone (Swin Transformer adapted to 120×120 faces: 6×6 patches, window 5, embedding dim 384, three stages with depths [2, 18, 2]), 512-d embedding,
 3 feed-forward experts, token-level top-2 routing, initialised from the TinyFace
 `model.pt` checkpoint.
 

@@ -3,7 +3,7 @@ Model size: total vs active parameters, and what Stage 2 trains
 
 DESCRIPTION
 Two horizontal stacked bars in millions of parameters for the FaceMoE swin_moe backbone
-(Swin-B configuration, embed dim 384, depths [2, 18, 2], 3 experts, top-2 routing,
+(120x120 input, 6x6 patches, window 5, embed dim 384, three stages with depths [2, 18, 2], 3 experts, top-2 routing,
 512-d embedding).
 Top bar ("Per token, inference"): non-expert parameters (blue), the expert parameters a
 token actually uses with top-2 of 3 routing (orange), and the expert parameters it skips
@@ -26,4 +26,4 @@ must still be held in memory. "Partial" fine-tuning is not light here: the MoE e
 are spread across the whole network and all are unfrozen, so Stage 2 updates 89% of the
 weights. That is why Stage 2 needs memory tricks on an 8 GB GPU (AMP, AdamW foreach=False,
 freeing gradients early). It is also why full fine-tuning (100%) adds little extra
-trainable capacity while costing more memory than 8 GB allows.
+trainable capacity while costing about 1.4x more time per epoch.

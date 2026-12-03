@@ -47,7 +47,7 @@ settings to `checkpoints/<run>/*_settings.json` and into the checkpoint itself.
 | LR / batch | 1e-3 / 16 | 1e-5 / 8 | 5e-6 / 8 |
 | Optimiser | AdamW | AdamW, poly decay, AMP | same as Stage 2 |
 
-Model: FaceMoE `swin_moe` (upstream Swin-B config), 512-d embedding,
+Model: FaceMoE `swin_moe` (120×120 input, 6×6 patches, window 5, embed dim 384, three stages with depths [2, 18, 2]), 512-d embedding,
 N=3 experts, top-k=2. CosFace s=64, m=0.4. Seeds 0, 1, 2.
 
 ## Checkpoint conversion
