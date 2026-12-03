@@ -77,10 +77,7 @@ python score_test.py                              # both in one go + Stage 0 vs 
 Ablations: `python run_train.py --stage 2 --full-ft --seeds 0 1 2` (run; scored by
 the same `--test` / `score_test.py`) and `python run_stage0.py --checkpoint briar --split dev|test` (run).
 
-`--test` refuses to re-score a seed whose Test CSV exists, and `score_test.py` reuses
-saved Test results, so neither can score Test twice. In the reported run, Stage 0 and
-Stage 2 were scored on Test before the full-FT ablation was trained; `score_test.py`
-then scored the full-FT checkpoints for the first time and reused the rest.
+Each model is scored on Test only once. If its Test results already exist, they are reused.
 
 ## Preprocessing
 

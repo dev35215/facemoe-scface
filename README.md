@@ -86,11 +86,7 @@ python run_stage0.py --checkpoint briar --split dev
 python run_stage0.py --checkpoint briar --split test
 ```
 
-`--test` refuses to re-score a seed that already has Test results, and `score_test.py`
-reuses saved Test results instead of scoring again, so either can be run safely more than
-once. Run them after the full-FT ablation if you want its Test score too: both score every
-finished checkpoint under `project/checkpoints/` (`stage2_seed*/` and
-`ablations/full_ft_seed*/`).
+Each model is scored on Test only once. If its Test results already exist, they are reused.
 
 **Single inference command** (any checkpoint, any split):
 
