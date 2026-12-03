@@ -8,14 +8,55 @@ from the public TinyFace checkpoint.
 - Weights: [huggingface.co/kartiknarayan/FaceMoE](https://huggingface.co/kartiknarayan/FaceMoE) (downloaded automatically)
 - Data: [kaggle.com/datasets/yazkarajih/scface](https://www.kaggle.com/datasets/yazkarajih/scface) (downloaded automatically)
 
-## Install
+## Installation
 
-```
+### Prerequisites
+
+- Anaconda or Miniconda
+- NVIDIA GPU with CUDA support
+- Compatible NVIDIA GPU driver
+
+### 1. Create a Conda environment
+
+```bash
 conda create -n scface python=3.10
 conda activate scface
+```
+
+### 2. Install PyTorch with CUDA support
+
+Install PyTorch and torchvision with CUDA support according
+to your system configuration.
+
+Refer to the [official PyTorch installation guide](https://pytorch.org/get-started/locally/)
+to select the appropriate CUDA version.
+
+For example, for CUDA 12.8:
+
+```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
+
+### 4. Verify CUDA availability
+
+```bash
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+The expected output is:
+
+```text
+True
+```
+
+> **Note:** This project requires a CUDA-enabled NVIDIA GPU.
+> CPU-only execution is not supported.
 
 Hardware, software versions and the full reproduction procedure are in
 [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
