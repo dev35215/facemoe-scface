@@ -1,0 +1,29 @@
+FIGURE: fig_ablation_cost.png
+Ablation: training cost of partial fine-tuning vs full fine-tuning
+
+DESCRIPTION
+Three horizontal bar panels comparing the two fine-tuning strategies. Left: number of
+trainable parameters. Middle: average wall-clock time per epoch, including the Development
+evaluation that runs after every epoch. Right: average total training time per run,
+summed over all epochs. Times come from the per-epoch logs (epoch_time_s) of the 3 runs of
+each strategy, on the RTX 5060 Laptop GPU (8 GB) with batch size 8 and AMP.
+
+RESULTS
+- Trainable parameters: 414.2M for partial fine-tuning (89.3%), 464.0M for full
+  fine-tuning (100%, 12% more).
+- Time per epoch: about 78 s for partial and about 112 s for full fine-tuning, so full
+  fine-tuning is about 1.4x slower per epoch.
+- Time per run: 19.6 min for partial (15 epochs) and 9.3 min for full fine-tuning
+  (5 epochs).
+- Both strategies fit in 8 GB of GPU memory with the memory settings used (AMP, AdamW
+  with foreach=False, gradients freed right after each optimiser step).
+
+INTERPRETATION
+Each epoch of full fine-tuning costs more, because it computes gradients and keeps AdamW
+state for an extra 49.8M parameters. Per run it is cheaper only because the specification
+gives it 5 epochs instead of 15. Partial fine-tuning reaches its final accuracy within
+3-5 epochs (fig_ablation_training_curves.png), so a 5-epoch partial run would be the
+cheapest option for the same accuracy. Wall-clock times on a laptop are approximate,
+because thermal throttling and other open programs changed the speed between runs: the
+same full fine-tuning epoch took 68 s in one run and 132 s in another. The per-epoch
+ratio is more reliable than the absolute numbers.

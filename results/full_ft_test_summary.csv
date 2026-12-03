@@ -1,0 +1,4 @@
+stage,ablation,seed,test_rank1,test_rank5,checkpoint
+2,full_ft,0,99.37984496124032,100.0,project\checkpoints\ablations\full_ft_seed0\checkpoint_gpu_0.pt
+2,full_ft,1,99.37984496124032,100.0,project\checkpoints\ablations\full_ft_seed1\checkpoint_gpu_0.pt
+2,full_ft,2,99.37984496124032,100.0,project\checkpoints\ablations\full_ft_seed2\checkpoint_gpu_0.pt

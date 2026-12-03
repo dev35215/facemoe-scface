@@ -1,0 +1,2 @@
+stage,ablation,seed,best_epoch,dev_rank1,dev_rank5,dev0_rank1,dev0_rank5,trainable_params,total_params,checkpoint
+2,full_ft,0,2,99.24242424242425,100.0,96.51515151515152,99.39393939393939,463981776,463981776,project\checkpoints\ablations\full_ft_seed0\checkpoint_gpu_0.pt

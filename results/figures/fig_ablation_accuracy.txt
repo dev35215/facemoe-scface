@@ -1,0 +1,50 @@
+FIGURE: fig_ablation_accuracy.png
+Ablations: TinyFace zero-shot, BRIAR zero-shot, partial fine-tuning and full fine-tuning,
+Rank-1 overall and per distance
+
+DESCRIPTION
+Two panels, Development (left, 660 probes) and Test (right, 645 probes). For each subset
+(overall, 4.2 m, 2.6 m, 1.0 m) four markers are shown:
+- blue circle: the TinyFace checkpoint, zero-shot (the primary baseline);
+- purple diamond: the BRIAR checkpoint, zero-shot (ablation);
+- orange square: partial fine-tuning from TinyFace, mean +/- std over 3 runs;
+- green triangle: full fine-tuning from TinyFace, mean +/- std over 3 runs (ablation).
+Values of 100% are not labelled.
+
+RESULTS (Rank-1 %, Rank-5 in brackets for the zero-shot models)
+                 TinyFace ZS      BRIAR ZS         Partial FT       Full FT
+  Dev overall    96.52 (99.39)    86.67 (96.36)    99.44 +/- 0.09   99.39 +/- 0.15
+  Dev 4.2 m      93.64 (99.55)    83.18 (93.64)    98.79 +/- 0.26   98.64 +/- 0.45
+  Dev 2.6 m      95.91 (98.64)    86.36 (95.91)    99.55 +/- 0.00   99.55 +/- 0.00
+  Dev 1.0 m     100.00 (100.00)   90.45 (99.55)   100.00 +/- 0.00  100.00 +/- 0.00
+  Test overall   97.67 (99.69)    93.33 (98.29)    99.43 +/- 0.09   99.38 +/- 0.00
+  Test 4.2 m     94.88 (99.53)    90.70 (97.67)    98.29 +/- 0.27   98.14 +/- 0.00
+  Test 2.6 m     98.60 (99.53)    91.63 (97.21)   100.00 +/- 0.00  100.00 +/- 0.00
+  Test 1.0 m     99.53 (100.00)   97.67 (100.00)  100.00 +/- 0.00  100.00 +/- 0.00
+Both fine-tuned models reach 100% Rank-5 on every subset of both splits.
+
+INTERPRETATION
+Initialisation: the TinyFace checkpoint is clearly the better starting point for SCface.
+BRIAR zero-shot is 10.21% lower than TinyFace in relative terms on Dev (86.67 vs 96.52) and
+4.44% lower on Test (93.33 vs 97.67). It is lower at every distance, including 1.0 m (90.45
+vs 100 on Dev). BRIAR's errors also behave differently. TinyFace's few errors sit at long
+range and mostly on camera 5. BRIAR's errors are spread over all five cameras and all three
+distances, and they concentrate on particular identities: on Dev, subject 78 is wrong on
+all 15 of its probes, and subjects 50 and 77 on 13 each, close range included. A few gallery
+faces also attract many wrong matches (Dev subjects 59 and 48; Test subject 105). This
+suggests that BRIAR's embedding, learned for long-range, whole-body biometric video, matches
+SCface's studio mugshot gallery poorly for some people, rather than failing only on the
+smallest faces. Its Rank-5 is much higher than its Rank-1 (98.29 vs 93.33 on Test), so the
+true identity is usually close.
+
+Fine-tuning depth: partial and full fine-tuning give the same result. Test Rank-1 rises by
+1.80% with partial fine-tuning and 1.75% with full fine-tuning over TinyFace zero-shot, and
+their Test means differ by 0.05%, which is one probe in one of three runs. Unfreezing the
+last 49.8M parameters therefore adds no accuracy. All three full fine-tuning runs miss the
+same four 4.2 m Test probes as two of the partial runs (subjects 92, 93 and 100 on camera 5,
+and subject 120 on camera 3).
+
+NOTE
+BRIAR was evaluated zero-shot only, as the specification asks. It was not fine-tuned, so
+these numbers do not show how well BRIAR would adapt with Stage 1 and Stage 2. Test was
+scored once for BRIAR; zero-shot involves no model selection.

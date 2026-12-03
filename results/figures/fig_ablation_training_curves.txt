@@ -1,0 +1,29 @@
+FIGURE: fig_ablation_training_curves.png
+Ablation: learning curves of partial fine-tuning vs full fine-tuning
+
+DESCRIPTION
+Left: Development Rank-1 after every epoch, mean over 3 runs with a shaded +/- std band.
+Epoch 0 is the starting model (the Stage 1 checkpoint), which equals zero-shot (96.52%).
+Right: mean CosFace training loss per epoch on the World identities. Orange squares are
+partial fine-tuning (15 epochs, LR 1e-5). Green triangles are full fine-tuning (5 epochs,
+LR 5e-6). Both use 1 warm-up epoch followed by polynomial decay to zero, so full fine-tuning
+also reaches a learning rate of zero, at the end of epoch 5.
+
+RESULTS
+- After epoch 1, Dev Rank-1 is 98.94 (partial) and 98.94 (full) on average. The curves
+  are almost identical over the epochs the two runs share.
+- Full fine-tuning levels off at 99.24-99.55 per run. Its best epochs are 2, 4 and 2,
+  and its selected Dev Rank-1 is 99.39 +/- 0.15.
+- Partial fine-tuning levels off at about 99.3-99.4 from epoch 5. Its best epochs are 9, 3
+  and 2, and its selected Dev Rank-1 is 99.44 +/- 0.09.
+- Training loss at epoch 5: about 0.05 for partial fine-tuning and about 0.18 for full
+  fine-tuning.
+
+INTERPRETATION
+Training more of the network does not make adaptation faster or better. Both strategies
+make almost all of their Dev gain in the first 1-2 epochs. Full fine-tuning ends at a
+higher training loss, because its learning rate is half as large and decays to zero
+after only 5 epochs, so it fits the 43 World identities less tightly. Its Dev accuracy is
+nevertheless the same. This shows that a near-zero training loss is not what drives the
+accuracy gain, and that neither model overfits the small training set in a way that hurts
+Development accuracy.

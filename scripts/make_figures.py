@@ -47,7 +47,15 @@ COL = 3.5  # IEEE single-column width, inches
 
 
 def save(fig, name):
-    fig.savefig(FIG / f"{name}.png")
+    import time
+    for attempt in range(5):  # OneDrive briefly locks a PNG while syncing it (OSError 22)
+        try:
+            fig.savefig(FIG / f"{name}.png")
+            break
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(1)
     plt.close(fig)
     print("  wrote", FIG / f"{name}.png")
 
@@ -235,10 +243,117 @@ def fig_parameters():
     save(fig, "fig_parameters_active_trainable")
 
 
+# ------------------------------------------------------------ full-FT ablation
+
+ABL = {"zs": ("Zero-shot (TinyFace)", C["zs"], "o"), "briar": ("Zero-shot (BRIAR)", "#7b61c9", "D"),
+       "stage2": ("Partial FT", C["ft"], "s"), "full_ft": ("Full FT", C[2], "^")}
+ZS_TAG = {"zs": "tinyface", "briar": "briar"}  # zero-shot rows: stage0_*_<tag>_<split>.csv
+
+
+def _logs(label):
+    sub = "stage2_seed{}" if label == "stage2" else "ablations/full_ft_seed{}"
+    return {s: CK / sub.format(s) / f"{label}_log.csv" for s in SEEDS}
+
+
+def fig_ablation_accuracy():
+    """Ablation: TinyFace / BRIAR zero-shot vs partial FT vs full FT, Rank-1 (Dev, Test)."""
+    files = [RES / name.format(sp) for sp in ("dev", "test") for name in (
+        "stage0_overall_tinyface_{}.csv", "stage0_distance_tinyface_{}.csv",
+        "stage0_overall_briar_{}.csv", "stage0_distance_briar_{}.csv",
+        "stage2_{}_summary.csv", "stage2_{}_distance_results.csv",
+        "full_ft_{}_summary.csv", "full_ft_{}_distance_results.csv")]
+    if not need(*files):
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(COL * 2, 2.6), sharey=True)
+    cats = ["Overall"] + [f"{d} m" for d in DIST]
+    x = np.arange(len(cats))
+    for ax, sp in zip(axes, ("dev", "test")):
+        for j, (lab, (name, col, mk)) in enumerate(ABL.items()):
+            if lab in ZS_TAG:
+                o = pd.read_csv(RES / f"stage0_overall_{ZS_TAG[lab]}_{sp}.csv").rank1.iloc[0]
+                d = pd.read_csv(RES / f"stage0_distance_{ZS_TAG[lab]}_{sp}.csv").set_index("distance_m").rank1
+                mean, sd = np.r_[o, d.loc[DIST].values], np.zeros(4)
+            else:
+                o = pd.read_csv(RES / f"{lab}_{sp}_summary.csv")[f"{sp}_rank1"]
+                d = pd.read_csv(RES / f"{lab}_{sp}_distance_results.csv").groupby("distance_m").rank1
+                mean = np.r_[o.mean(), d.mean().loc[DIST].values]
+                sd = np.r_[o.std(ddof=1), d.std(ddof=1).loc[DIST].values]
+            xs = x + (j - 1.5) * 0.21
+            ax.errorbar(xs, mean, yerr=sd, fmt=mk, ms=6, color=col, mec="white", mew=1.2,
+                        ecolor=INK2, elinewidth=1, capsize=2.5, label=name, zorder=3)
+            # partial FT labels above, full FT and zero-shot below, so neighbours never collide
+            dy, va = (8, "bottom") if lab == "stage2" else (-8, "top")
+            for xi, m, s in zip(xs, mean, sd):
+                if m < 99.95:  # 100s are self-evident; labelling them only adds clutter
+                    ax.annotate(f"{m:.1f}", (xi, m + (s if dy > 0 else -s)), xytext=(0, dy),
+                                textcoords="offset points", ha="center", va=va, fontsize=6,
+                                color=INK2)
+        ax.set_xticks(x, cats)
+        ax.set_title(f"{'Development' if sp == 'dev' else 'Test'} Rank-1", loc="left")
+    axes[0].set_ylabel("Rank-1 identification accuracy (%)")
+    axes[0].set_ylim(80, 101.5)
+    axes[1].legend(loc="lower right", ncol=2, fontsize=6.5)
+    save(fig, "fig_ablation_accuracy")
+
+
+def fig_ablation_curves():
+    """Ablation: Dev Rank-1 and training loss per epoch, partial FT vs full FT (mean ± std)."""
+    logs = {lab: _logs(lab) for lab in ("stage2", "full_ft")}
+    if not need(*[f for d in logs.values() for f in d.values()]):
+        return
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(COL * 2, 2.3))
+    for lab, files in logs.items():
+        name, col, mk = ABL[lab]
+        df = pd.concat(pd.read_csv(f) for f in files.values()).groupby("epoch")
+        r, l = df.dev_rank1.agg(["mean", "std"]), df.loss.agg(["mean", "std"]).dropna()
+        a1.plot(r.index, r["mean"], "-", marker=mk, ms=4, color=col, label=name)
+        a1.fill_between(r.index, r["mean"] - r["std"], r["mean"] + r["std"], color=col, alpha=0.15, lw=0)
+        a2.plot(l.index, l["mean"], "-", marker=mk, ms=4, color=col, label=name)
+        a2.fill_between(l.index, l["mean"] - l["std"], l["mean"] + l["std"], color=col, alpha=0.15, lw=0)
+    a1.set(xlabel="Epoch", ylabel="Dev Rank-1 (%)", ylim=(96, 100))
+    a1.set_title("Dev Rank-1 (mean ± std over 3 runs)", loc="left")
+    a1.legend(loc="lower right")
+    a2.set(xlabel="Epoch", ylabel="CosFace training loss")
+    a2.set_title("Training loss", loc="left")
+    a2.legend(loc="upper right")
+    for a in (a1, a2):
+        a.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+    save(fig, "fig_ablation_training_curves")
+
+
+def fig_ablation_cost():
+    """Ablation: trainable parameters, time per epoch and total training time per run."""
+    logs = {lab: _logs(lab) for lab in ("stage2", "full_ft")}
+    summ = {lab: RES / f"{lab}_dev_summary.csv" for lab in logs}
+    if not need(*[f for d in logs.values() for f in d.values()], *summ.values()):
+        return
+    rows = {}
+    for lab, files in logs.items():
+        t = pd.concat(pd.read_csv(f).assign(run=s) for s, f in files.items()).query("epoch > 0")
+        rows[lab] = (pd.read_csv(summ[lab]).trainable_params.iloc[0] / 1e6,
+                     t.epoch_time_s.mean(), t.groupby("run").epoch_time_s.sum().mean() / 60)
+    panels = [("Trainable parameters (M)", "{:.1f}M"), ("Seconds per epoch (incl. Dev eval)", "{:.0f} s"),
+              ("Training time per run (min)", "{:.1f} min")]
+    fig, axes = plt.subplots(1, 3, figsize=(COL * 2, 1.7))
+    for k, (ax, (title, fmt)) in enumerate(zip(axes, panels)):
+        for y, lab in enumerate(rows):
+            v = rows[lab][k]
+            ax.barh(y, v, height=0.6, color=ABL[lab][1])
+            ax.text(v, y, " " + fmt.format(v), va="center", fontsize=7, color=INK)
+        ax.set_yticks([0, 1], [ABL[lab][0] for lab in rows] if k == 0 else ["", ""])
+        ax.invert_yaxis()
+        ax.set_xlim(0, max(r[k] for r in rows.values()) * 1.45)
+        ax.set_title(title, loc="left", fontsize=7.5)
+        ax.grid(axis="x")
+        ax.grid(axis="y", visible=False)
+    save(fig, "fig_ablation_cost")
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True)
     for fn in (fig_primary, fig_distance, lambda: fig_primary("test"), lambda: fig_distance("test"),
                fig_stage2_curves, fig_stage1_curves,
-               fig_camera_heatmap, fig_parameters):
+               fig_camera_heatmap, fig_parameters,
+               fig_ablation_accuracy, fig_ablation_curves, fig_ablation_cost):
         print((fn.__doc__ or "Test split").strip().splitlines()[0])
         fn()

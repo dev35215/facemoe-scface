@@ -24,7 +24,7 @@ Hardware, software versions and the full reproduction procedure are in
 
 | Folder | Contents |
 | --- | --- |
-| `results/` | Final results from the reported run: every CSV (overall, per distance, per probe), efficiency, environment, per-epoch training logs (`training_logs/`) and a description of each figure (`figures/*.txt`) |
+| `results/` | Final results from the reported run: every CSV (overall, per distance, per probe) for zero-shot, Stage 2 and both ablations, efficiency, environment, per-epoch training logs (`training_logs/`, ablations in `training_logs/ablations/`) and a description of each figure (`figures/*.txt`) |
 | `trained_model/` | Where the released model goes (Stage 2, seed 2). The 1.8 GB weights are not in git; see [trained_model/README.md](trained_model/README.md) |
 | `project/` | Created when you run the code: dataset, downloaded weights, your own checkpoints and results. Not committed |
 
@@ -59,8 +59,8 @@ FaceMoE `swin_moe` backbone (Swin-B configuration), 512-d embedding,
 | 0 – zero-shot | nothing | TinyFace checkpoint as-is |
 | 1 – classifier warm-up | CosFace classifier only (backbone frozen) | 10 epochs, 2 warm-up, LR 1e-3, batch 16 |
 | 2 – partial fine-tuning | final Swin stage, MoE experts and router, norm layers, embedding head | 15 epochs (no early stopping), 1 warm-up, LR 1e-5, batch 8, AdamW, polynomial decay, AMP; best epoch picked on Dev |
-| Ablation – full FT *(not run)* | all parameters | 5 epochs, LR 5e-6; does not fit in 8 GB of GPU memory |
-| Ablation – BRIAR *(not run)* | nothing | BRIAR checkpoint zero-shot |
+| Ablation – full FT | all parameters | 5 epochs, 1 warm-up, LR 5e-6, batch 8; otherwise as Stage 2 |
+| Ablation – BRIAR | nothing | BRIAR checkpoint zero-shot |
 
 Stage 1 converts the checkpoint to `checkpoint_gpu_0.pt` (`state_dict_backbone`
 key), reloads it, and stops unless it reproduces the Stage 0 numbers exactly.
@@ -76,12 +76,14 @@ python run_train.py --stage 2 --seeds 0 1 2       # partial fine-tuning
 python run_train.py --summarize                   # Dev mean ± std
 
 # after model selection is final, score Test once:
-python run_stage0.py --split test                 # zero-shot baseline
-python run_train.py --test                        # fine-tuned seeds, mean ± std
+python run_stage0.py --split test                 # Test score of the original TinyFace model (no training)
+python run_train.py --test                        # Test score of each fine-tuned Stage 2 model, then mean ± std
+python score_test.py                              # both of the above + one Stage 0 vs Stage 2 comparison table
 
-# optional ablations (implemented, not run for the reported results)
+# ablations
 python run_train.py --stage 2 --full-ft --seeds 0 1 2
-python run_stage0.py --checkpoint briar
+python run_stage0.py --checkpoint briar --split dev
+python run_stage0.py --checkpoint briar --split test
 ```
 
 `--test` refuses to re-score a seed that already has Test results.
@@ -98,6 +100,11 @@ python run_stage0.py --checkpoint trained_model/checkpoint_gpu_0.pt --split dev
 python scripts/make_figures.py --release   # shipped results  -> results/figures/
 python scripts/make_figures.py             # your own run     -> project/figures/
 ```
+
+This draws 11 charts: primary comparison and accuracy by distance (Dev and Test), zero-shot
+camera × distance, Stage 1 and Stage 2 training curves, parameter counts, and the three
+ablation charts (accuracy, training curves, cost). Each has a matching `.txt` description in
+`results/figures/`.
 
 The failure-case grids show SCface faces, so they are not shipped either. They are
 written to `project/figures/` whenever a checkpoint is scored with `run_stage0.py` or
@@ -121,19 +128,31 @@ Local run (RTX 5060 Laptop), seeds 0, 1, 2, mean ± std. Stage 2 trains all 15
 epochs and keeps the best Dev epoch (ties keep the earlier one): epochs 9, 3
 and 2. Dev Rank-1 plateaus by epoch 5 in every seed; epochs 10–15 never improved it.
 
-| Model | Split | Rank-1 | Rank-5 |
-| --- | --- | --- | --- |
-| Zero-shot TinyFace | Dev | 96.52 | 99.39 |
-| Partial fine-tuning (3 seeds) | Dev | 99.44 ± 0.09 | 100.00 ± 0.00 |
-| Zero-shot TinyFace | **Test** | **97.67** | **99.69** |
-| Partial fine-tuning (3 seeds) | **Test** | **99.43 ± 0.09** | **100.00 ± 0.00** |
+| Model | Split | Rank-1 | Rank-5 | Rank-1 change vs zero-shot TinyFace |
+| --- | --- | --- | --- | --- |
+| Zero-shot TinyFace | Dev | 96.52 | 99.39 | – |
+| Partial fine-tuning (3 seeds) | Dev | 99.44 ± 0.09 | 100.00 ± 0.00 | +3.03% |
+| Full fine-tuning, ablation (3 seeds) | Dev | 99.39 ± 0.15 | 100.00 ± 0.00 | +2.97% |
+| Zero-shot BRIAR, ablation | Dev | 86.67 | 96.36 | −10.21% |
+| Zero-shot TinyFace | **Test** | **97.67** | **99.69** | – |
+| Partial fine-tuning (3 seeds) | **Test** | **99.43 ± 0.09** | **100.00 ± 0.00** | **+1.80%** |
+| Full fine-tuning, ablation (3 seeds) | Test | 99.38 ± 0.00 | 100.00 ± 0.00 | +1.75% |
+| Zero-shot BRIAR, ablation | Test | 93.33 | 98.29 | −4.44% |
 
 | Rank-1 by distance | 4.2 m | 2.6 m | 1.0 m |
 | --- | --- | --- | --- |
-| Zero-shot, Dev | 93.64 | 95.91 | 100.00 |
+| Zero-shot TinyFace, Dev | 93.64 | 95.91 | 100.00 |
 | Partial fine-tuning, Dev | 98.79 ± 0.26 | 99.55 ± 0.00 | 100.00 ± 0.00 |
-| Zero-shot, Test | 94.88 | 98.60 | 99.53 |
+| Full fine-tuning, Dev | 98.64 ± 0.45 | 99.55 ± 0.00 | 100.00 ± 0.00 |
+| Zero-shot BRIAR, Dev | 83.18 | 86.36 | 90.45 |
+| Zero-shot TinyFace, Test | 94.88 | 98.60 | 99.53 |
 | Partial fine-tuning, Test | 98.29 ± 0.27 | 100.00 ± 0.00 | 100.00 ± 0.00 |
+| Full fine-tuning, Test | 98.14 ± 0.00 | 100.00 ± 0.00 | 100.00 ± 0.00 |
+| Zero-shot BRIAR, Test | 90.70 | 91.63 | 97.67 |
+
+On Test, partial fine-tuning increases Rank-1 by 3.59% at 4.2 m (94.88 → 98.29), 1.42% at
+2.6 m (98.60 → 100) and 0.47% at 1.0 m (99.53 → 100): the gain is largest on the smallest
+faces. `python score_test.py` prints this table (`results/test_stage0_vs_stage2.csv`).
 
 
 Raw numbers behind every table are in `results/`. Run `python scripts/make_figures.py --release`
@@ -141,6 +160,22 @@ to draw the charts from them.
 
 "Partial" fine-tuning unfreezes the MoE experts in every stage, so it trains
 414.2M of 464.0M parameters (89.3%).
+
+**Ablation: full fine-tuning** (all 464.0M parameters, 5 epochs, LR 5e-6, 3 seeds, best
+Dev epochs 2, 4, 2). Test Rank-1 increases by 1.75% over zero-shot (97.67 → 99.38),
+against 1.80% for partial fine-tuning; the two differ by one probe in one of three runs.
+Unfreezing the remaining 49.8M parameters adds no accuracy, and each epoch takes about 1.4×
+longer (about 112 s against about 78 s). Both strategies reach their Dev plateau within 1–2
+epochs (98.94 mean Dev Rank-1 after epoch 1 for both). Every full fine-tuning run misses the
+same four 4.2 m Test probes as two of the partial runs. Charts: `fig_ablation_*.png`;
+numbers: `results/full_ft_*.csv`.
+
+**Ablation: BRIAR initialisation** (zero-shot, same architecture). Rank-1 is 10.21% lower
+than TinyFace zero-shot on Dev (96.52 → 86.67) and 4.44% lower on Test (97.67 → 93.33), and
+lower even at 1.0 m. Its errors are spread over all cameras and distances and cluster on a
+few identities (Dev subject 78 is wrong on all 15 of its probes), so TinyFace is the right
+starting checkpoint for SCface. BRIAR was scored zero-shot only, not fine-tuned. Numbers:
+`results/stage0_*_briar_*.csv`.
 
 Efficiency (RTX 5060 Laptop, batch 1, fp32): 464.0M total parameters, 338.9M
 active per token with top-2 of 3 experts (73.0%), 43.7 ms per image
@@ -151,6 +186,7 @@ active per token with top-2 of 3 experts (73.0%), 43.7 ms per image
 | Path | Purpose |
 | --- | --- |
 | `run_stage0.py` | Preprocessing, alignment, zero-shot / any-checkpoint evaluation, efficiency, failure cases |
+| `score_test.py` | Test split for Stage 0 and Stage 2 in one go, with a side-by-side table (never re-scores a model) |
 | `run_train.py` | Stage 1, Stage 2, full-FT ablation, multi-seed summary, one-time Test scoring |
 | `scripts/make_figures.py` | Report charts from saved results (`--release` for the shipped ones) |
 | `scripts/preprocess_scface.py` | Standalone alignment and `metadata.csv` writer |

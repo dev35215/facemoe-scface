@@ -1,0 +1,2 @@
+stage,checkpoint,split,rank1,rank5,n_gallery,n_probes,device
+zero_shot,project\weights\swin4m_exp_3_k_2_briar_full\model.pt,test,93.33333333333333,98.29457364341086,43,645,cuda
