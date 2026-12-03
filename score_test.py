@@ -4,8 +4,10 @@
     python score_test.py
 
 1. Stage 0: the original TinyFace checkpoint, no training (runs `run_stage0.py --split test`).
-2. Stage 2: every finished project/checkpoints/stage2_seed*/ model (runs `run_train.py --test`).
-3. Prints one comparison table: overall and per distance, Rank-1 / Rank-5, mean +/- std.
+2. Stage 2: every finished project/checkpoints/stage2_seed*/ model (runs `run_train.py --test`,
+   which also scores any finished ablations/full_ft_seed*/ model).
+3. Prints one comparison table, Stage 0 vs Stage 2 only: overall and per distance,
+   Rank-1 / Rank-5, mean +/- std.
 
 Test is scored once: a model that already has Test results in project/results/ is not
 re-scored, its saved numbers are reused. Run this only after model selection on Dev is final.

@@ -77,8 +77,8 @@ python run_train.py --summarize                   # Dev mean ± std
 
 # after model selection is final, score Test once:
 python run_stage0.py --split test                 # Test score of the original TinyFace model (no training)
-python run_train.py --test                        # Test score of each fine-tuned Stage 2 model, then mean ± std
-python score_test.py                              # both of the above + one Stage 0 vs Stage 2 comparison table
+python run_train.py --test                        # Test score of each fine-tuned model (Stage 2 and full-FT ablation), then mean ± std
+python score_test.py                              # both of the above in one go + Stage 0 vs Stage 2 comparison table
 
 # ablations
 python run_train.py --stage 2 --full-ft --seeds 0 1 2
@@ -86,7 +86,11 @@ python run_stage0.py --checkpoint briar --split dev
 python run_stage0.py --checkpoint briar --split test
 ```
 
-`--test` refuses to re-score a seed that already has Test results.
+`--test` refuses to re-score a seed that already has Test results, and `score_test.py`
+reuses saved Test results instead of scoring again, so either can be run safely more than
+once. Run them after the full-FT ablation if you want its Test score too: both score every
+finished checkpoint under `project/checkpoints/` (`stage2_seed*/` and
+`ablations/full_ft_seed*/`).
 
 **Single inference command** (any checkpoint, any split):
 
@@ -108,7 +112,7 @@ ablation charts (accuracy, training curves, cost). Each has a matching `.txt` de
 
 The failure-case grids show SCface faces, so they are not shipped either. They are
 written to `project/figures/` whenever a checkpoint is scored with `run_stage0.py` or
-`run_train.py --test`. This needs your own copy of the dataset.
+`run_train.py --test` (or `score_test.py`). This needs your own copy of the dataset.
 
 ## Outputs of your own runs
 
@@ -118,7 +122,8 @@ project/
     data/splits/         metadata.csv
     weights/             downloaded checkpoints
     checkpoints/         stage1_seed*/  stage2_seed*/  ablations/
-    results/             CSVs: overall, per distance, per-probe predictions, efficiency, environment.json
+    results/             CSVs: overall, per distance, per-probe predictions, efficiency, environment.json,
+                         test_stage0_vs_stage2.csv (from score_test.py)
     figures/             fig_*.png report figures, failures_*.png (probe | wrong match | true identity)
 ```
 
@@ -150,9 +155,18 @@ and 2. Dev Rank-1 plateaus by epoch 5 in every seed; epochs 10–15 never improv
 | Full fine-tuning, Test | 98.14 ± 0.00 | 100.00 ± 0.00 | 100.00 ± 0.00 |
 | Zero-shot BRIAR, Test | 90.70 | 91.63 | 97.67 |
 
-On Test, partial fine-tuning increases Rank-1 by 3.59% at 4.2 m (94.88 → 98.29), 1.42% at
-2.6 m (98.60 → 100) and 0.47% at 1.0 m (99.53 → 100): the gain is largest on the smallest
-faces. `python score_test.py` prints this table (`results/test_stage0_vs_stage2.csv`).
+**Test: Stage 0 vs Stage 2** (output of `python score_test.py`, saved as
+`results/test_stage0_vs_stage2.csv`):
+
+| Subset | Stage 0 Rank-1 | Stage 2 Rank-1 | Stage 0 Rank-5 | Stage 2 Rank-5 | Rank-1 increase |
+| --- | --- | --- | --- | --- | --- |
+| Overall | 97.67 | 99.43 ± 0.09 | 99.69 | 100.00 ± 0.00 | +1.80% |
+| 4.2 m | 94.88 | 98.29 ± 0.27 | 99.53 | 100.00 ± 0.00 | +3.59% |
+| 2.6 m | 98.60 | 100.00 ± 0.00 | 99.53 | 100.00 ± 0.00 | +1.42% |
+| 1.0 m | 99.53 | 100.00 ± 0.00 | 100.00 | 100.00 ± 0.00 | +0.47% |
+
+The gain is largest on the smallest faces (4.2 m) and smallest at 1.0 m, where zero-shot
+was already near 100%.
 
 
 Raw numbers behind every table are in `results/`. Run `python scripts/make_figures.py --release`
@@ -169,6 +183,26 @@ longer (about 112 s against about 78 s). Both strategies reach their Dev plateau
 epochs (98.94 mean Dev Rank-1 after epoch 1 for both). Every full fine-tuning run misses the
 same four 4.2 m Test probes as two of the partial runs. Charts: `fig_ablation_*.png`;
 numbers: `results/full_ft_*.csv`.
+
+Full fine-tuning *matches* partial fine-tuning rather than performing worse. Every full
+fine-tuning run gets 641 of 645 Test probes right, the same as two of the three partial
+runs; the third partial run gets 642. Likely reasons it adds nothing (not tested
+separately):
+
+- Partial fine-tuning already trains 89.3% of the network, because the MoE experts in every
+  stage are unfrozen. Full fine-tuning adds only the patch embedding and the early-stage
+  attention layers, which encode generic low-level features that the TinyFace checkpoint
+  already handles well.
+- Only four hard Test probes remain wrong (long-range, mostly camera 5), the same for both
+  strategies. They look limited by image quality rather than by which layers are trained.
+- World has only 43 identities, too little data for the extra parameters to learn anything
+  new.
+- Full fine-tuning had a smaller budget (5 epochs, LR 5e-6, against 15 epochs, LR 1e-5) and
+  ends at a higher training loss (about 0.18 against 0.05), yet reaches the same Dev
+  accuracy. The comparison is therefore not compute-matched. A full fine-tuning run with the
+  Stage 2 settings would test whether the budget matters; it was not run.
+
+Partial fine-tuning is the better choice: the same accuracy at about 1.4× less time per epoch.
 
 **Ablation: BRIAR initialisation** (zero-shot, same architecture). Rank-1 is 10.21% lower
 than TinyFace zero-shot on Dev (96.52 → 86.67) and 4.44% lower on Test (97.67 → 93.33), and
@@ -232,6 +266,11 @@ This project builds on the following work. Please cite them if you use this repo
 }
 ```
 
+**SCface acknowledgement** (required by the SCface release agreement): Portions of the
+research in this paper use the SCface database of facial images. Credit is hereby given
+to the University of Zagreb, Faculty of Electrical Engineering and Computing for providing
+the database of facial images.
+
 The FaceMoE code is not copied into this repository. It is cloned from the official
 repository into `FaceMoE/` at run time, and its MIT licence applies to it.
 
@@ -244,3 +283,9 @@ all checkpoint files, and the code regenerates the aligned images from your own 
 of the dataset. The download step uses a
 [Kaggle mirror](https://www.kaggle.com/datasets/yazkarajih/scface) for convenience.
 You are responsible for having the right to use it.
+
+Under the agreement, SCface may be used for academic or scientific research only, never
+commercially, and only subjects 001, 002, 045 and 102 may appear in published documents.
+This is why the failure-case grids (which show other subjects) are not shipped. Do not
+put them in reports or slides. The same non-commercial restriction applies to models
+trained with this code, including the released model.
