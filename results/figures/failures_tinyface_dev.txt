@@ -1,0 +1,22 @@
+FIGURE: failures_tinyface_dev.png
+Zero-shot failure cases on Dev (TinyFace checkpoint)
+
+DESCRIPTION
+Each row shows three images: the probe that was misidentified at Rank-1 (aligned
+120x120 surveillance crop, labelled with subject id and capture distance), the gallery
+frontal mugshot the model wrongly ranked first ("pred"), and the gallery mugshot of the
+true identity ("true"). The grid shows up to 4 failures per distance, so it is a sample, not the
+full list.
+
+RESULTS
+Zero-shot Dev has 23 Rank-1 errors out of 660 probes (96.52%): 14 at 4.2 m, 9 at 2.6 m,
+0 at 1.0 m. By camera: cam5 13, cam3 5, cam4 4, cam1 1, cam2 0. Only 4 probes miss even at
+Rank-5.
+
+INTERPRETATION
+The failing probes are tiny, blurred, colour-shifted crops where the face is only a few
+pixels across. Typical causes visible in the grid: heavy blockiness from upscaling, strong
+colour casts (especially cam5), low contrast and slight pose. The wrong matches usually
+share coarse traits with the true person, such as hair length and colour, face shape or
+skin tone. At very low resolution the model falls back on these, since identity detail
+like eye shape is lost. That explains why almost every miss is still in the top 5.

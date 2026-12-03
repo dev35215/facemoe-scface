@@ -1,0 +1,28 @@
+FIGURE: fig_primary_comparison_test.png
+Overall identification accuracy on the held-out Test split (subjects 88-130)
+
+DESCRIPTION
+Same layout as the Dev version: Rank-1 and Rank-5 for the zero-shot TinyFace checkpoint
+(blue circle) and for partial fine-tuning (orange square = mean of 3 seeds, grey dots =
+individual seeds). The split has 645 probes (43 identities x 5 cameras x 3 distances)
+against 43 frontal gallery images. These identities were never used for training or for
+model selection.
+
+RESULTS
+- Zero-shot: Rank-1 97.67%, Rank-5 99.69%.
+- Partial fine-tuning: Rank-1 99.43 +/- 0.09%, Rank-5 100.00 +/- 0.00%.
+- Per seed, Rank-1 is 99.53 (seed 0), 99.38 (seed 1) and 99.38 (seed 2), i.e. 3, 4 and 4
+  errors out of 645, against 15 errors zero-shot.
+
+INTERPRETATION
+The gain carries over to unseen identities: Rank-1 increased by 1.80% (97.67% -> 99.43%), with Rank-5 at 100% for
+every seed. Test Rank-1 after fine-tuning (99.43) is almost identical to Dev (99.44), so
+choosing the epoch on Dev did not overfit noticeably. Test was easier than Dev zero-shot
+(97.67 vs 96.52), so the absolute gain is smaller on Test, but both splits end at about
+99.4%. That suggests the remaining errors are a small set of hard far-distance probes.
+
+NOTE
+Test was scored after the Dev selection was fixed. An earlier set of runs with a buggy Dev
+evaluation (train mode, random drop_path) was discarded and retrained. The retrain was
+caused by the bug, not by the Test numbers. The old runs scored 99.53 +/- 0.16 and are
+archived in project/archive/stage2_trainmode_eval_bug/.

@@ -1,0 +1,22 @@
+{
+  "seed": 0,
+  "stage": 2,
+  "ablation": "stage2",
+  "epochs": 15,
+  "warmup_epochs": 1,
+  "lr": 1e-05,
+  "batch_size": 8,
+  "weight_decay": 0.1,
+  "poly_power": 2.0,
+  "grad_clip": 5.0,
+  "patience": null,
+  "hflip": true,
+  "amp": true,
+  "best_epoch": 9,
+  "epochs_run": 15,
+  "trainable_params": 414158112,
+  "total_params": 463981776,
+  "bn_running_stats": "frozen (eval mode)",
+  "init_checkpoint": "project\\checkpoints\\stage1_seed0\\checkpoint_gpu_0.pt",
+  "selection": "max Dev Rank-1, tie-break Rank-5"
+}

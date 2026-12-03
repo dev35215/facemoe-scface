@@ -1,0 +1,4 @@
+distance_label,rank1,rank5,n_probes,distance_m,seed,model
+1.0,98.63636363636363,100.0,220,4.2,0,stage2
+2.0,99.54545454545455,100.0,220,2.6,0,stage2
+3.0,100.0,100.0,220,1.0,0,stage2

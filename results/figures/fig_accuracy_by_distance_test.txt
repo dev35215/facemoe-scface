@@ -1,0 +1,21 @@
+FIGURE: fig_accuracy_by_distance_test.png
+Test accuracy per capture distance, zero-shot vs partial fine-tuning
+
+DESCRIPTION
+Same layout as the Dev version, on the held-out Test split (215 probes per distance).
+Left: Rank-1; right: Rank-5. Blue = zero-shot TinyFace; orange = partial fine-tuning,
+mean +/- std over 3 seeds.
+
+RESULTS (Rank-1 / Rank-5)
+            Zero-shot          Partial FT (mean +/- std)
+  4.2 m     94.88 / 99.53      98.29 +/- 0.27 / 100.00
+  2.6 m     98.60 / 99.53     100.00 +/- 0.00 / 100.00
+  1.0 m     99.53 / 100.00    100.00 +/- 0.00 / 100.00
+
+INTERPRETATION
+The same pattern as Dev holds on unseen identities: the gain is largest at the
+farthest distance (Rank-1 increased by 3.59% at 4.2 m, 94.88% -> 98.29%). After fine-tuning, 2.6 m and 1.0 m are perfect
+for all three seeds, so every remaining Test error (3-4 probes per seed) is at 4.2 m. The
+lowest-resolution captures are still the bottleneck. Further gains would need methods
+aimed at very low resolution (e.g. super-resolution, or resolution-aware training)
+rather than more general fine-tuning.

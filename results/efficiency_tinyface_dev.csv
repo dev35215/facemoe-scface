@@ -1,0 +1,2 @@
+total_params,expert_params,router_params,active_params,active_fraction,num_experts,top_k,ms_per_image_mean,ms_per_image_median,ms_per_image_p95,images_per_second,device
+463981776,375393024,52992,338850768,0.7303,3,2,43.668,42.993,47.558,22.9,cuda

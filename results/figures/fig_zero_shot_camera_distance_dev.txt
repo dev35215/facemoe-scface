@@ -1,0 +1,29 @@
+FIGURE: fig_zero_shot_camera_distance_dev.png
+Zero-shot Dev Rank-1 per camera x distance (heatmap)
+
+DESCRIPTION
+Each cell is the zero-shot Rank-1 accuracy (%) of the TinyFace checkpoint on Dev for one
+surveillance camera (rows, cam1-cam5) at one capture distance (columns). Each cell holds
+44 probes, one per Dev identity. Darker blue = higher accuracy. Computed directly from the
+per-probe predictions in stage0_predictions_tinyface_dev.csv.
+
+RESULTS (Rank-1 %, columns 4.2 m / 2.6 m / 1.0 m)
+  cam1   100.0 /  97.7 / 100.0
+  cam2   100.0 / 100.0 / 100.0
+  cam3    93.2 /  95.5 / 100.0
+  cam4    95.5 /  95.5 / 100.0
+  cam5    79.5 /  90.9 / 100.0
+Of the 23 zero-shot Dev errors, 13 come from cam5, 14 are at 4.2 m and 9 are at 2.6 m.
+None are at 1.0 m.
+
+INTERPRETATION
+Distance alone does not explain the errors: at 4.2 m, cam1 and cam2 are perfect while
+cam5 drops to 79.5%. The camera itself matters as much as the distance. SCface's five
+cameras differ in sensor quality, colour rendering, noise and compression, and cam5 is
+clearly the hardest domain for a model trained on TinyFace. All five cameras are perfect
+at 1.0 m, so the camera effect only shows once the face is small. This is the domain gap
+that Stage 2 fine-tuning targets.
+
+NOTE
+Only the zero-shot model is shown. A matching heatmap for the fine-tuned seeds was not
+produced, because Dev per-probe predictions are only saved for zero-shot.

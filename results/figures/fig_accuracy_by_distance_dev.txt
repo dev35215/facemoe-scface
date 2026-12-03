@@ -1,0 +1,23 @@
+FIGURE: fig_accuracy_by_distance_dev.png
+Dev accuracy per capture distance, zero-shot vs partial fine-tuning
+
+DESCRIPTION
+Two panels, Rank-1 (left) and Rank-5 (right), on the Dev split. The x-axis is the capture
+distance, ordered from hardest to easiest: 4.2 m, 2.6 m, 1.0 m (220 probes each:
+44 Dev identities x 5 cameras).
+Blue = zero-shot TinyFace; orange = partial fine-tuning, mean +/- std over 3 seeds
+(error bars).
+
+RESULTS (Rank-1 / Rank-5)
+            Zero-shot          Partial FT (mean +/- std)
+  4.2 m     93.64 / 99.55      98.79 +/- 0.26 / 100.00
+  2.6 m     95.91 / 98.64      99.55 +/- 0.00 / 100.00
+  1.0 m    100.00 / 100.00    100.00 +/- 0.00 / 100.00
+
+INTERPRETATION
+Zero-shot accuracy falls as distance grows: at 1.0 m the face is large enough that the
+TinyFace model is already perfect, but at 4.2 m Rank-1 drops to 93.6%. Fine-tuning helps
+most where the model was weakest: Rank-1 increased by 5.50% at 4.2 m (93.64% -> 98.79%) and by 3.80% at 2.6 m (95.91% -> 99.55%), with no loss
+at 1.0 m. The remaining Rank-1 errors after fine-tuning are almost all at 4.2 m (about 3
+of the 220 probes at that distance, per seed), plus one 2.6 m error per seed. Rank-5 is 100% at every
+distance after fine-tuning.

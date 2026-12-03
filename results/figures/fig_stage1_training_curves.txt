@@ -1,0 +1,23 @@
+FIGURE: fig_stage1_training_curves.png
+Stage 1 (CosFace classifier warm-up) curves, per seed
+
+DESCRIPTION
+Left: CosFace training loss per epoch; right: training accuracy (top-1 over the 43 World
+identities) per epoch, for seeds 0, 1 and 2. In this stage the whole backbone is frozen;
+only the new 43-class CosFace classifier (s=64, m=0.4) trains. Settings: 10 epochs,
+2 warm-up, LR 1e-3, batch 16.
+
+RESULTS
+- Loss falls from about 28.7-29.0 at epoch 1 to about 13.9 at epoch 2, 4.5 at epoch 3,
+  and 1.24-1.31 at epoch 10.
+- Training accuracy goes from about 29% (epoch 1) to 97.5-99.1% (epoch 2) and 100% by
+  epoch 3-4 in every seed.
+- The three seeds are almost indistinguishable.
+
+INTERPRETATION
+The frozen TinyFace embeddings already separate the 43 World identities almost
+perfectly. A linear cosine classifier reaches 100% training accuracy within 3-4 epochs.
+Stage 1 exists so that Stage 2 starts from a trained classifier rather than random class
+weights, whose large early gradients would disturb the pretrained backbone. Because the
+backbone does not change, Dev accuracy after Stage 1 equals zero-shot exactly. That is
+also the conversion check: the re-saved checkpoint_gpu_0.pt reproduces Dev 96.52 / 99.39.

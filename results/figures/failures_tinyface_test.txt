@@ -1,0 +1,22 @@
+FIGURE: failures_tinyface_test.png
+Zero-shot failure cases on Test (TinyFace checkpoint)
+
+DESCRIPTION
+Each row shows three images: the probe that was misidentified at Rank-1 (aligned
+120x120 surveillance crop, labelled with subject id and capture distance), the gallery
+frontal mugshot the model wrongly ranked first ("pred"), and the gallery mugshot of the
+true identity ("true"). The grid shows up to 4 failures per distance: 4 at 4.2 m, all 3 at 2.6 m
+and the single 1.0 m error.
+
+RESULTS
+Zero-shot Test has 15 Rank-1 errors out of 645 probes (97.67%): 11 at 4.2 m, 3 at 2.6 m,
+1 at 1.0 m. By camera: cam5 8, cam4 4, cam3 3, cam1 and cam2 0. Only 2 probes miss at
+Rank-5. Per camera x distance, cam5 at 4.2 m is the worst cell (86.0%).
+
+INTERPRETATION
+The same failure modes as Dev appear: tiny, pixelated, colour-shifted far-distance
+crops, matched to people with similar hair or face shape. Subject 93 (long hair, glasses)
+fails at both 4.2 m and 2.6 m and is confused with other long-haired subjects (90, 126).
+The model is matching hairstyle rather than facial detail. The one 1.0 m error (subject 92,
+matched to 104) is a near-range probe where pose, expression and lighting differ from the
+mugshot. This shows that some errors are not purely about resolution.

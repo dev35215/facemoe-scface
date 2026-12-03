@@ -1,0 +1,26 @@
+FIGURE: fig_stage2_training_curves.png
+Stage 2 (partial fine-tuning) learning curves, per seed
+
+DESCRIPTION
+Left: Dev Rank-1 after every epoch for seeds 0 (blue circles), 1 (orange squares) and 2
+(green triangles). Epoch 0 is the starting model, equal to zero-shot (dashed line,
+96.52%). The large hollow marker on each curve is the epoch selected as best on Dev
+(highest Dev Rank-1; a tie keeps the earlier epoch). Right: mean CosFace training loss per
+epoch on the World split (subjects 1-43). Settings: 15 epochs, 1 warm-up, AdamW, LR 1e-5,
+batch 8, polynomial decay, AMP. Dev is scored in eval mode, so it is deterministic.
+
+RESULTS
+- Epoch 1 alone lifts Dev Rank-1 from 96.52 to 98.79-99.09 in all seeds.
+- Selected epochs: seed 0 = epoch 9 (99.39), seed 1 = epoch 3 (99.39), seed 2 = epoch 2 (99.55).
+- From epoch 5 onward every seed sits flat at 99.24-99.39; epochs 10-15 never improve Dev.
+- Training loss falls from about 1.5 (epoch 1) to about 0.2 by epoch 3 and to 0.01-0.05
+  from epoch 5 on. All three seeds track each other closely.
+
+INTERPRETATION
+Adaptation is fast. Almost all of the gain comes in the first 2-3 epochs, after which the
+model has nearly memorised the 43 World identities (loss close to 0) while Dev accuracy
+stays on a plateau. The plateau shows no clear overfitting: Dev does not fall over the
+later epochs, it simply stops improving. Training the full 15 epochs was therefore safe
+but mostly unnecessary. 3-5 epochs would give the same accuracy for a third of the
+compute. Picking the epoch on Dev changes the result by at most 0.15% (one or two
+probes), so the reported numbers do not depend on a lucky epoch.

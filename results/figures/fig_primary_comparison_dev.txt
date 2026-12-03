@@ -1,0 +1,25 @@
+FIGURE: fig_primary_comparison_dev.png
+Overall identification accuracy on the Development split (subjects 44-87)
+
+DESCRIPTION
+Overall Rank-1 (left group) and Rank-5 (right group) identification accuracy on Dev,
+over 660 probes (44 identities x 5 cameras x 3 distances) matched against 44 frontal
+gallery images. The blue circle is the TinyFace FaceMoE checkpoint used zero-shot
+(Stage 0). The orange square is the mean of the three partial fine-tuning runs (Stage 2,
+seeds 0, 1, 2), labelled with mean +/- std. The small grey dots are the individual seeds.
+
+RESULTS
+- Zero-shot: Rank-1 96.52%, Rank-5 99.39%.
+- Partial fine-tuning: Rank-1 99.44 +/- 0.09%, Rank-5 100.00 +/- 0.00%.
+- Per seed, Rank-1 is 99.39 (seed 0, epoch 9), 99.39 (seed 1, epoch 3) and 99.55 (seed 2,
+  epoch 2). That is 4, 4 and 3 errors out of 660, against 23 errors zero-shot.
+
+INTERPRETATION
+Adapting to SCface's surveillance cameras with only 43 World identities increased Rank-1 by
+3.03% (96.52% -> 99.44%) and removes about 83% of the zero-shot Rank-1 errors. Rank-5 reaches 100%,
+so after fine-tuning the true identity is always in the top 5. The seed spread is
+0.09% (one probe), so the gain is far larger than run-to-run variation.
+
+CAVEAT
+These Dev numbers were used to pick the epoch, so they are optimistically biased.
+The unbiased estimate is the Test figure (fig_primary_comparison_test.png).

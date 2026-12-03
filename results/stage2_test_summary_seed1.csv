@@ -1,0 +1,2 @@
+stage,ablation,seed,test_rank1,test_rank5,checkpoint
+2,stage2,1,99.37984496124031,100.0,project\checkpoints\stage2_seed1\checkpoint_gpu_0.pt

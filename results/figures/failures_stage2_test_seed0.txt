@@ -1,0 +1,23 @@
+FIGURE: failures_stage2_test_seed0.png
+All Test failures after partial fine-tuning, seed 0 (best Dev epoch 9)
+
+DESCRIPTION
+Each row shows three images: the probe that was misidentified at Rank-1 (aligned
+120x120 surveillance crop, labelled with subject id and capture distance), the gallery
+frontal mugshot the model wrongly ranked first ("pred"), and the gallery mugshot of the
+true identity ("true"). This grid shows every Rank-1 error for this seed.
+
+RESULTS
+3 errors out of 645 (Test Rank-1 99.53%, Rank-5 100%), all at 4.2 m:
+  subject 93, cam5 -> predicted 126
+  subject 100, cam5 -> predicted 126
+  subject 120, cam3 -> predicted 95
+
+INTERPRETATION
+Fine-tuning cut Test errors from 15 to 3 and fixed every 2.6 m and 1.0 m error. What
+remains are the hardest far-distance crops, two of them from cam5, the weakest camera
+zero-shot. Subjects 93 and 100 are both long-haired and are both matched to subject 126,
+who also has long dark hair. At 4.2 m hair is the most visible cue left. Subject 120 vs 95
+are two short-haired young men with similar face shapes, in a dark, low-contrast cam3
+crop. A human would also struggle with these probes. The true identity is ranked
+2nd-5th in every case, since Rank-5 is 100%.

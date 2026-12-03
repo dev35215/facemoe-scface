@@ -1,0 +1,29 @@
+FIGURE: fig_parameters_active_trainable.png
+Model size: total vs active parameters, and what Stage 2 trains
+
+DESCRIPTION
+Two horizontal stacked bars in millions of parameters for the FaceMoE swin_moe backbone
+(Swin-B configuration, embed dim 384, depths [2, 18, 2], 3 experts, top-2 routing,
+512-d embedding).
+Top bar ("Per token, inference"): non-expert parameters (blue), the expert parameters a
+token actually uses with top-2 of 3 routing (orange), and the expert parameters it skips
+(grey).
+Bottom bar ("Stage 2, partial FT"): parameters updated during Stage 2 (green) vs kept
+frozen (grey). Title: total, active and measured latency.
+
+RESULTS
+- Total: 464.0M parameters (463,981,776); experts 375.4M; router 0.05M.
+- Active per token: 338.9M (73.0%), i.e. 88.6M non-expert + 250.3M active experts;
+  125.1M experts are idle for any given token.
+- Latency: 43.7 ms per image (median 43.0, p95 47.6), 22.9 images/s, batch 1, fp32,
+  RTX 5060 Laptop GPU.
+- Stage 2 trains 414.2M parameters (89.3%) and freezes 49.8M.
+
+INTERPRETATION
+Mixture-of-experts routing means each token runs through only about three quarters of
+the network, so compute scales with 338.9M parameters rather than 464.0M. All weights
+must still be held in memory. "Partial" fine-tuning is not light here: the MoE experts
+are spread across the whole network and all are unfrozen, so Stage 2 updates 89% of the
+weights. That is why Stage 2 needs memory tricks on an 8 GB GPU (AMP, AdamW foreach=False,
+freeing gradients early). It is also why full fine-tuning (100%) adds little extra
+trainable capacity while costing more memory than 8 GB allows.

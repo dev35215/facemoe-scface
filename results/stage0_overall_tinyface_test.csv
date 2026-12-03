@@ -1,0 +1,2 @@
+stage,checkpoint,split,rank1,rank5,n_gallery,n_probes,device
+zero_shot,project\weights\swin4m_exp_3_k_2_tinyface_full\model.pt,test,97.67441860465115,99.68992248062015,43,645,cuda
