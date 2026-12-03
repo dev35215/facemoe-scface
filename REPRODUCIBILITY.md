@@ -120,7 +120,7 @@ Training cost: partial FT trains 414.2M parameters (89.3%), about 78 s per epoch
 
 Charts: `python scripts/make_figures.py --release`. Failure cases (`failures_*.png`,
 probe | wrong match | true identity) are regenerated in `project/figures/` when a
-checkpoint is scored, because they show SCface faces and are not shipped.
+checkpoint is scored.
 
 ## Single inference command
 
