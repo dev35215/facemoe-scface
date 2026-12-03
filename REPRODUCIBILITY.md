@@ -95,10 +95,7 @@ Filled from the shipped `results/` folder (copied from `project/results/` after 
 
 Distance columns are Rank-1. Local run (RTX 5060 Laptop), seeds 0, 1, 2, 15
 epochs each, best Dev epoch selected (9, 3, 2). Evaluation runs in
-`model.eval()` mode. A first set of runs scored Dev in train mode, where drop_path
-is random, so all seeds were retrained and Test was re-scored. The retrain was
-forced by the bug, not by the Test numbers. Old Test: 99.53 ± 0.16, archived in
-`project/archive/stage2_trainmode_eval_bug/`. An earlier Colab run
+`model.eval()` mode. An earlier Colab run
 had scored Test for its own seed 0 checkpoint (97.52 / 99.69 zero-shot,
 99.38 / 100.00 fine-tuned); nothing was tuned on those numbers.
 

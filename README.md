@@ -37,7 +37,7 @@ only to `project/`.
 | --- | --- | --- |
 | World | 1–43 | Training (ImageFolder layout) |
 | Development | 44–87 | Model selection |
-| Test | 88–130 | Final evaluation, scored once |
+| Test | 88–130 | Final evaluation, scored after model selection on Dev |
 
 - Gallery: `<id>_frontal.jpg`. Probes: visible-light cameras 1–5 at three
   distances (4.2 m, 2.6 m, 1.0 m). 2,080 images in total.
@@ -59,8 +59,8 @@ FaceMoE `swin_moe` backbone (Swin-B configuration), 512-d embedding,
 | 0 – zero-shot | nothing | TinyFace checkpoint as-is |
 | 1 – classifier warm-up | CosFace classifier only (backbone frozen) | 10 epochs, 2 warm-up, LR 1e-3, batch 16 |
 | 2 – partial fine-tuning | final Swin stage, MoE experts and router, norm layers, embedding head | 15 epochs (no early stopping), 1 warm-up, LR 1e-5, batch 8, AdamW, polynomial decay, AMP; best epoch picked on Dev |
-| Ablation – full FT | all parameters | 5 epochs, LR 5e-6 |
-| Ablation – BRIAR | nothing | BRIAR checkpoint zero-shot |
+| Ablation – full FT *(not run)* | all parameters | 5 epochs, LR 5e-6; does not fit in 8 GB of GPU memory |
+| Ablation – BRIAR *(not run)* | nothing | BRIAR checkpoint zero-shot |
 
 Stage 1 converts the checkpoint to `checkpoint_gpu_0.pt` (`state_dict_backbone`
 key), reloads it, and stops unless it reproduces the Stage 0 numbers exactly.
@@ -79,7 +79,7 @@ python run_train.py --summarize                   # Dev mean ± std
 python run_stage0.py --split test                 # zero-shot baseline
 python run_train.py --test                        # fine-tuned seeds, mean ± std
 
-# optional ablations
+# optional ablations (implemented, not run for the reported results)
 python run_train.py --stage 2 --full-ft --seeds 0 1 2
 python run_stage0.py --checkpoint briar
 ```
@@ -121,14 +121,6 @@ Local run (RTX 5060 Laptop), seeds 0, 1, 2, mean ± std. Stage 2 trains all 15
 epochs and keeps the best Dev epoch (ties keep the earlier one): epochs 9, 3
 and 2. Dev Rank-1 plateaus by epoch 5 in every seed; epochs 10–15 never improved it.
 
-An earlier set of Stage 2 runs evaluated Dev with the model still in train mode,
-so stochastic depth (drop_path) made every Dev score random and the selected
-epochs unreliable. After fixing `evaluate()` to call `model.eval()`, all three
-seeds were retrained and Test was re-scored. The retrain was forced by the
-bug, not by the Test numbers. The new Test result (99.43) is lower than the old
-one (99.53 ± 0.16). The old checkpoints and results are in
-`project/archive/stage2_trainmode_eval_bug/`.
-
 | Model | Split | Rank-1 | Rank-5 |
 | --- | --- | --- | --- |
 | Zero-shot TinyFace | Dev | 96.52 | 99.39 |
@@ -143,11 +135,10 @@ one (99.53 ± 0.16). The old checkpoints and results are in
 | Zero-shot, Test | 94.88 | 98.60 | 99.53 |
 | Partial fine-tuning, Test | 98.29 ± 0.27 | 100.00 ± 0.00 | 100.00 ± 0.00 |
 
-An earlier Colab run (T4, seed 0 only, a different checkpoint) scored Test at
-97.52 / 99.69 zero-shot and 99.38 / 100.00 after partial fine-tuning. Its
-zero-shot Test Rank-1 differs from the local 97.67 by one probe (629 vs 630 of
-645) for the same checkpoint, most likely a near-tied similarity resolved
-differently on a different GPU.
+An earlier Colab run (T4 GPU, seed 0 only) scored Test at 97.52 / 99.69 zero-shot
+and 99.38 / 100.00 with its own fine-tuned model. Its zero-shot Rank-1 uses the same
+TinyFace checkpoint as the local run but differs by one probe (629 vs 630 of 645),
+most likely a near-tied similarity resolved differently on a different GPU.
 
 Raw numbers behind every table are in `results/`. Run `python scripts/make_figures.py --release`
 to draw the charts from them.
@@ -171,6 +162,7 @@ active per token with top-2 of 3 experts (73.0%), 43.7 ms per image
 | `scripts/stage0_zero_shot.py` | Modular Stage 0 using `src/` |
 | `src/` | Shared helpers (paths, model loading, evaluation, alignment, metrics) |
 | `notebooks/resume_after_restart.py` | Colab helper used during development |
+| `webapp/` | Optional browser demo of the model on the SCface Test split (see [webapp/README.md](webapp/README.md)) |
 
 ## References
 

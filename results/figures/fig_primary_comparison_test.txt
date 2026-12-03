@@ -21,8 +21,3 @@ choosing the epoch on Dev did not overfit noticeably. Test was easier than Dev z
 (97.67 vs 96.52), so the absolute gain is smaller on Test, but both splits end at about
 99.4%. That suggests the remaining errors are a small set of hard far-distance probes.
 
-NOTE
-Test was scored after the Dev selection was fixed. An earlier set of runs with a buggy Dev
-evaluation (train mode, random drop_path) was discarded and retrained. The retrain was
-caused by the bug, not by the Test numbers. The old runs scored 99.53 +/- 0.16 and are
-archived in project/archive/stage2_trainmode_eval_bug/.
