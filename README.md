@@ -135,10 +135,6 @@ and 2. Dev Rank-1 plateaus by epoch 5 in every seed; epochs 10–15 never improv
 | Zero-shot, Test | 94.88 | 98.60 | 99.53 |
 | Partial fine-tuning, Test | 98.29 ± 0.27 | 100.00 ± 0.00 | 100.00 ± 0.00 |
 
-An earlier Colab run (T4 GPU, seed 0 only) scored Test at 97.52 / 99.69 zero-shot
-and 99.38 / 100.00 with its own fine-tuned model. Its zero-shot Rank-1 uses the same
-TinyFace checkpoint as the local run but differs by one probe (629 vs 630 of 645),
-most likely a near-tied similarity resolved differently on a different GPU.
 
 Raw numbers behind every table are in `results/`. Run `python scripts/make_figures.py --release`
 to draw the charts from them.
