@@ -1,6 +1,6 @@
 # FaceMoE → SCface: Cross-Dataset Adaptation for Low-Resolution Face Recognition
 
-ECCE 735 course project (Project 2). Reproduction and cross-dataset adaptation of
+COSC 635 course project (Project 2). Reproduction and cross-dataset adaptation of
 FaceMoE (Narayan & Patel, ECCV 2026) on the SCface surveillance dataset, starting
 from the public TinyFace checkpoint.
 
