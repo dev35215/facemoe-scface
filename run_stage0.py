@@ -20,7 +20,8 @@ Useful flags:
     --scface-root DIR    local SCface_database (default: download via kagglehub)
     --split dev|test     dev for all development work; test only once, at the end
     --device cpu|cuda    default auto
-    --checkpoint tinyface|briar|PATH
+    --checkpoint tinyface|briar|stage2|full_ft|PATH
+                         stage2 / full_ft download this project's fine-tuned models
     --efficiency         also report active parameters and per-image latency
     --force-preprocess   re-align every image even if metadata.csv exists
 """
@@ -50,6 +51,12 @@ HF_REPO = "kartiknarayan/FaceMoE"
 CHECKPOINT_FILES = {
     "tinyface": "swin4m_exp_3_k_2_tinyface_full/model.pt",
     "briar": "swin4m_exp_3_k_2_briar_full/model.pt",
+}
+# this project's fine-tuned models (seed 2), downloaded into trained_model/
+RELEASED_REPO = "dev35215/facemoe-scface"
+RELEASED_FILES = {
+    "stage2": "stage2/checkpoint_gpu_0.pt",
+    "full_ft": "full_ft/checkpoint_gpu_0.pt",
 }
 
 IMAGE_SIZE = 120
@@ -378,19 +385,22 @@ def ensure_facemoe_src(paths: Paths) -> None:
 
 
 def fetch_checkpoint(paths: Paths, which: str) -> Path:
-    if which not in CHECKPOINT_FILES:
+    if which in CHECKPOINT_FILES:
+        repo, filename, folder = HF_REPO, CHECKPOINT_FILES[which], paths.weights
+    elif which in RELEASED_FILES:
+        repo, filename, folder = RELEASED_REPO, RELEASED_FILES[which], paths.repo_root / "trained_model"
+    else:
         path = Path(which).expanduser().resolve()
         if not path.is_file():
             raise FileNotFoundError(f"Checkpoint not found: {path}")
         return path
-    local = paths.weights / CHECKPOINT_FILES[which]
+    local = folder / filename
     if local.is_file():
         return local
     from huggingface_hub import hf_hub_download
 
     print(f"  Downloading the {which} checkpoint ...")
-    return Path(hf_hub_download(repo_id=HF_REPO, filename=CHECKPOINT_FILES[which],
-                                local_dir=str(paths.weights)))
+    return Path(hf_hub_download(repo_id=repo, filename=filename, local_dir=str(folder)))
 
 
 def build_and_load(paths: Paths, checkpoint: Path, device):

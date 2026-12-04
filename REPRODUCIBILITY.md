@@ -125,5 +125,5 @@ checkpoint is scored.
 ## Single inference command
 
 ```
-python run_stage0.py --checkpoint trained_model/checkpoint_gpu_0.pt --split dev
+python run_stage0.py --checkpoint stage2 --split dev   # downloads the released model on first use
 ```

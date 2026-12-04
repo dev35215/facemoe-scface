@@ -61,12 +61,33 @@ True
 Hardware, software versions and the full reproduction procedure are in
 [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
+## Trained models (skip training)
+
+Both fine-tuned models are on Hugging Face:
+[huggingface.co/dev35215/facemoe-scface](https://huggingface.co/dev35215/facemoe-scface).
+
+| Model | File | Dev Rank-1 | Test Rank-1 |
+| --- | --- | --- | --- |
+| Partial fine-tuning (Stage 2, seed 2) | `stage2/checkpoint_gpu_0.pt` | 99.55 | 99.38 |
+| Full fine-tuning (ablation, seed 2) | `full_ft/checkpoint_gpu_0.pt` | 99.55 | 99.38 |
+
+The code downloads them for you (1.8 GB each, saved to `trained_model/` the first time):
+
+```
+python run_stage0.py --checkpoint stage2 --split dev     # partial fine-tuning
+python run_stage0.py --checkpoint full_ft --split dev    # full fine-tuning
+```
+
+This also prepares the SCface data if it isn't there yet. To download a model by hand
+instead: `hf download dev35215/facemoe-scface stage2/checkpoint_gpu_0.pt --local-dir trained_model`.
+The models are for non-commercial research only (see [Data and licensing](#data-and-licensing)).
+
 ## What is in this repository
 
 | Folder | Contents |
 | --- | --- |
 | `results/` | Final results from the reported run: every CSV (overall, per distance, per probe) for zero-shot, Stage 2 and both ablations, efficiency, environment, per-epoch training logs (`training_logs/`, ablations in `training_logs/ablations/`) and a description of each figure (`figures/*.txt`) |
-| `trained_model/` | Where the released model goes (Stage 2, seed 2). The 1.8 GB weights are not in git; see [trained_model/README.md](trained_model/README.md) |
+| `trained_model/` | Where the downloaded models go (Stage 2 and full fine-tuning, seed 2). The 1.8 GB weights are not in git; download them from [Hugging Face](https://huggingface.co/dev35215/facemoe-scface) (see [trained_model/README.md](trained_model/README.md)) |
 | `project/` | Created when you run the code: dataset, downloaded weights, your own checkpoints and results. Not committed |
 
 The released results and model are never overwritten. Training your own model writes
@@ -129,10 +150,11 @@ python run_stage0.py --checkpoint briar --split test
 
 Each model is scored on Test only once. If its Test results already exist, they are reused.
 
-**Single inference command** (any checkpoint, any split):
+**Single inference command** (any checkpoint, any split; `stage2` and `full_ft` download
+the released models, or pass a path to your own `checkpoint_gpu_0.pt`):
 
 ```
-python run_stage0.py --checkpoint trained_model/checkpoint_gpu_0.pt --split dev
+python run_stage0.py --checkpoint stage2 --split dev
 ```
 
 **Figures** (PNG charts are not committed; regenerate them from the CSVs):
