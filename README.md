@@ -306,22 +306,34 @@ This project builds on the following work. Please cite them if you use this repo
 [Official site](https://www.scface.org/)
 
 ```bibtex
-@inproceedings{narayan2026facemoe,
-  title     = {FaceMoE: Mixture of Experts for Low-Resolution Face Recognition},
-  author    = {Narayan, Kartik and Patel, Vishal M.},
-  booktitle = {European Conference on Computer Vision (ECCV)},
-  year      = {2026}
+@misc{narayan2026facemoemixtureexpertslowresolution,
+      title={FaceMoE: Mixture of Experts for Low-Resolution Face Recognition}, 
+      author={Kartik Narayan and Vishal M. Patel},
+      year={2026},
+      eprint={2606.32040},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2606.32040}, 
 }
 
-@article{grgic2011scface,
-  title   = {{SCface} -- surveillance cameras face database},
-  author  = {Grgic, Mislav and Delac, Kresimir and Grgic, Sonja},
-  journal = {Multimedia Tools and Applications},
-  volume  = {51},
-  number  = {3},
-  pages   = {863--879},
-  year    = {2011},
-  doi     = {10.1007/s11042-009-0417-2}
+@article{scface,
+author = {Grgic, Mislav and Delac, Kresimir and Grgic, Sonja},
+title = {SCface --- surveillance cameras face database},
+year = {2011},
+issue_date = {February  2011},
+publisher = {Kluwer Academic Publishers},
+address = {USA},
+volume = {51},
+number = {3},
+issn = {1380-7501},
+url = {https://doi.org/10.1007/s11042-009-0417-2},
+doi = {10.1007/s11042-009-0417-2},
+abstract = {In this paper we describe a database of static images of human faces. Images were taken in uncontrolled indoor environment using five video surveillance cameras of various qualities. Database contains 4,160 static images (in visible and infrared spectrum) of 130 subjects. Images from different quality cameras should mimic real-world conditions and enable robust face recognition algorithms testing, emphasizing different law enforcement and surveillance use case scenarios. In addition to database description, this paper also elaborates on possible uses of the database and proposes a testing protocol. A baseline Principal Component Analysis (PCA) face recognition algorithm was tested following the proposed protocol. Other researchers can use these test results as a control algorithm performance score when testing their own algorithms on this dataset. Database is available to research community through the procedure described at www.scface.org .},
+journal = {Multimedia Tools Appl.},
+month = feb,
+pages = {863–879},
+numpages = {17},
+keywords = {Video surveillance cameras, Face recognition, Face database}
 }
 ```
 
